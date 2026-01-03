@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JARVIS AI (With Knowledge & Voice)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    background: black;
+    color: #00ffff;
+    font-family: monospace;
+    margin: 0;
+  }
+  header {
+    padding: 15px;
+    text-align: center;
+    font-size: 24px;
+    border-bottom: 1px solid #00ffff;
+  }
+  #chat {
+    height: 65vh;
+    overflow-y: auto;
+    padding: 15px;
+  }
+  .user { color: #4fc3f7; margin: 6px 0; }
+  .ai { color: #80ffea; margin: 6px 0; }
+  footer {
+    padding: 10px;
+    border-top: 1px solid #00ffff;
+  }
+  input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    background: black;
+    color: #00ffff;
+    border: 1px solid #00ffff;
+    font-size: 16px;
+  }
+</style>
+</head>
+
+<body>
+
+<header>🧠 JARVIS AI (Knowledge + Voice)</header>
+
+<div id="chat"></div>
+
+<footer>
+  <input id="input" placeholder="Ask Jarvis..." />
+  <button onclick="send()">💬 Send</button>
+  <button onclick="voice()">🎤 Speak</button>
+</footer>
+
+<script>
+/* =========================
+   🧠 JARVIS KNOWLEDGE BASE
+   ========================= */
+const knowledge = {
+  "hello": "Hello! How can I help you today?",
+  "hi Jarvis": "Hi there! I am Jarvis, your AI assistant.",
+  "how are you": "I am just a program, but I am running perfectly!",
+  "what is html": "HTML stands for HyperText Markup Language. It is used to create the structure of web pages.",
+  "what is css": "CSS stands for Cascading Style Sheets. It is used to style web pages.",
+  "what is javascript": "JavaScript is a programming language used to add logic and interactivity to websites.",
+  "who created jarvis": "Jarvis was created by you as a learning AI assistant project.",
+  "what is ai": "AI stands for Artificial Intelligence. It allows machines to think and learn like humans.",
+  "what can you do": "I can answer questions using my built-in knowledge, speak with you, and help you learn.",
+  "who are you": "I am JARVIS, your AI assistant.",
+  "what is your name": "I am Jarvis, your smart AI assistant.",
+  "what is the time": "The current time is " + new Date().toLocaleTimeString(),
+  "what is the date": "Today's date is " + new Date().toLocaleDateString(),
+  "open youtube": "Opening YouTube for you!",
+  "open google": "Opening Google for you!",
+  "what is my name": "your name is Mirat",
+  "who am i": "you are father of shubh"
+  
+};
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+/* =========================
+   💬 CHAT FUNCTIONS
+   ========================= */
+function addMessage(text, cls) {
+  const div = document.createElement("div");
+  div.className = cls;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  if (cls === "ai") speak(text);
+}
+
+function send() {
+  const question = input.value.trim().toLowerCase();
+  if (!question) return;
+
+  addMessage("You: " + input.value, "user"); // Show user message
+
+  // Search for matching knowledge
+  let answered = false;
+  for (const key in knowledge) {
+    if (question.includes(key)) {
+      addMessage("Jarvis: " + knowledge[key], "ai");
+      // Special action for opening websites
+      if (key === "open youtube") window.open("https://www.youtube.com", "_blank");
+      if (key === "open google") window.open("https://www.google.com", "_blank");
+      answered = true;
+      break;
+    }
+  }
+
+  if (!answered) {
+    addMessage("Jarvis: I am still learning about that.", "ai");
+  }
+
+  input.value = ""; // Clear input box
+}
+
+/* =========================
+   🎤 VOICE INPUT
+   ========================= */
+function voice() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Speech recognition not supported");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = navigator.language;
+  recognition.start();
+
+  recognition.onresult = e => {
+    const spokenText = e.results[0][0].transcript.toLowerCase();
+    input.value = spokenText;
+    send(); // Automatically send the voice command
+  };
+
+  recognition.onerror = e => {
+    console.error("Voice recognition error:", e.error);
+  };
+}
+
+/* =========================
+   🔊 TEXT TO SPEECH
+   ========================= */
+function speak(text) {
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = navigator.language;
+  msg.rate = 0.9;
+  msg.pitch = 0.8;
+  window.speechSynthesis.speak(msg);
+}
+</script>
+
+</body>
+</html>
